@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalizeUrl,makePost,mergePosts,filterPosts,encodeBackup,decodeBackup} from '../site/core.mjs';import {copy,languages} from '../site/i18n.mjs';
+test('normalizes Threads aliases and tracking',()=>assert.equal(normalizeUrl('https://threads.net/@u/post/abc?x=1#y'),'https://www.threads.com/@u/post/abc'));
+test('rejects dangerous URL protocols',()=>assert.throws(()=>normalizeUrl('javascript:alert(1)')));
+test('duplicates preserve first entry',()=>{let a=makePost({url:'https://threads.net/@u/post/x',title:'first'});assert.deepEqual(mergePosts([a],[{url:'https://threads.com/@u/post/x',title:'second'}]),[a]);});
+test('search and categories',()=>{let a=makePost({url:'https://example.com',title:'운동 physiology',category:'Health',tags:'exercise,exercise'});assert.equal(a.tags.length,1);assert.equal(filterPosts([a],'운동 exercise','Health').length,1);assert.equal(filterPosts([a],'exercise','AI').length,0);});
+test('backup round trip and invalid schema',()=>{let a=makePost({url:'https://example.com'});assert.deepEqual(decodeBackup(encodeBackup([a])),[a]);assert.throws(()=>decodeBackup('{"schemaVersion":2,"posts":[]}'));});
+test('five localized landing pages have complete keys',()=>{assert.equal(Object.keys(languages).length,5);for(const l of Object.keys(languages)){assert.deepEqual(Object.keys(copy[l]),Object.keys(copy.en));assert.equal(copy[l].features.length,3);assert.equal(copy[l].desc.length,3);}});

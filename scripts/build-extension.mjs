@@ -1,0 +1,2 @@
+import {mkdir,cp,writeFile} from 'node:fs/promises';
+await mkdir('dist/extension',{recursive:true});await cp('site','dist/extension',{recursive:true});await writeFile('dist/extension/manifest.json',JSON.stringify({manifest_version:3,name:'ThreadsBrain Local',version:'0.1.0',description:'Local-first manual knowledge archive',action:{default_title:'Open ThreadsBrain'},background:{service_worker:'background.js'}},null,2));await writeFile('dist/extension/background.js',"chrome.action.onClicked.addListener(()=>chrome.tabs.create({url:chrome.runtime.getURL('app.html')}));\n");
